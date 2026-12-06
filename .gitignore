@@ -1,0 +1,9 @@
+target/
+UDAAN_backend/target/
+.idea/
+UDAAN_backend/.idea/
+.vscode/
+**/application-local.properties
+.env
+
+**/application.properties
