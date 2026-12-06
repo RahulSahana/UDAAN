@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AU Small Finance Bank</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+/* ============ 1. BASE ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#4B2A63;--orange:#C8441A;--beige:#E5D8CD;--grey:#F1F1F3;--dark:#12121C;--text:#1a1a24;--muted:#6b6b78;--line:#e3e3e8}
+body{font-family:'Noto Sans',sans-serif;color:var(--text);background:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.page{max-width:1440px;margin:0 auto}
+.btn{display:inline-block;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:500}
+.link{color:var(--orange);font-size:13px;font-weight:500}
+.section-title{font-size:22px;font-weight:500;text-align:center;margin-bottom:20px}
+.tabs{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs .active{color:var(--orange)}
+
+/* ============ 2. HEADER ============ */
+.topbar{background:var(--purple);color:#fff;display:flex;justify-content:space-between;padding:0 48px;height:30px;align-items:center;font-size:12px;flex-wrap:wrap}
+.topbar nav{display:flex;gap:20px;align-items:center}
+.topbar .on{background:#fff;color:var(--purple);padding:8px 14px}
+.header{display:flex;align-items:center;gap:28px;padding:14px 48px;flex-wrap:wrap}
+.logo{width:62px;height:34px;background:var(--purple);border-radius:4px;color:#F28C28;font-weight:600;display:flex;align-items:center;justify-content:center}
+.mainnav{display:flex;gap:20px;font-size:13px;flex:1;flex-wrap:wrap}
+
+/* Standard AU Bank Header Search Bar */
+.search-form{display:flex;align-items:center;gap:8px;background:var(--grey);border:1px solid transparent;border-radius:8px;padding:0 12px;height:40px;width:25%;min-width:210px;transition:border-color .15s ease,background .15s ease}
+.search-form:focus-within{background:#fff;border-color:var(--purple)}
+.search-input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:13px;color:var(--text);outline:none}
+.search-input::placeholder{color:var(--muted)}
+.search-submit{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);flex:none}
+.search-submit:hover{color:var(--purple)}
+
+.login{background:var(--orange);color:#fff;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:500}
+.mobile-call,.mobile-menu-toggle{display:none}
+
+/* ============ 3. HERO + QUICK ACTIONS ============ */
+.hero{margin:0 48px;border-radius:10px;overflow:hidden;background:#E8E8EA;display:grid;grid-template-columns:1fr 1fr;min-height:320px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero-text{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px;text-align:center;color:var(--purple)}
+.hero-text h2{font-size:26px;font-weight:600}
+.hero-badge{background:var(--purple);color:#fff;padding:22px 34px;font-weight:600}
+.quick{display:flex;justify-content:center;gap:36px;padding:20px 0 8px;font-size:11px;text-align:center;color:#444}
+.quick i{display:grid;width:36px;height:36px;place-items:center;border-radius:50%;background:var(--orange);margin:0 auto 6px}
+.quick i svg{display:block;width:20px;height:20px;stroke:#fff}
+
+/* ============ 4. PRODUCTS ============ */
+.products{padding:32px 56px 8px;text-align:center}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:20px}
+.card{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:var(--beige)}
+.card img{width:100%;height:290px;object-fit:cover}
+.card-body{padding:22px 16px 26px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.card-body h3{font-size:20px;font-weight:400}
+.features{display:flex;gap:28px;font-size:11px;line-height:1.4}
+.card.dark{background:#07170d;color:#E9C875}
+.card.dark .btn{background:#E0B85A;color:var(--text)}
+.card.dark .link{color:#E9C875}
+
+/* ============ 5. CALCULATOR ============ */
+.tools{padding:44px 56px 8px}
+.calc{display:grid;grid-template-columns:1fr 1fr;max-width:720px;margin:20px auto 0;border:1px solid var(--line);border-radius:8px}
+.calc-left{padding:40px 28px;text-align:center;font-size:13px;color:var(--muted)}
+.calc-value{border:1px solid #d6d6de;border-radius:8px;padding:14px;margin:14px auto;width:130px;font-size:18px;font-weight:600;color:var(--text)}
+.calc-left input[type=range]{width:100%;accent-color:var(--orange)}
+.calc-range{display:flex;justify-content:space-between;font-size:11px}
+.calc-right{padding:20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:11px}
+.result{border-radius:6px;padding:12px}
+.result b{display:block;font-size:16px}
+.result.au{background:var(--purple);color:#fff}
+.result.other{background:var(--grey)}
+.help{max-width:720px;margin:20px auto 0;background:var(--grey);border-radius:8px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.help h4{font-size:17px;font-weight:400}
+.help small{display:block;font-size:11px;color:var(--muted);margin-top:8px}
+.support{background:#fff;border-radius:8px;padding:18px 22px;font-size:13px}
+
+/* ============ 6. BLOG / MEDIA / SAFETY ============ */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;padding:44px 56px 8px}
+.info-box{border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:16px;font-size:13px}
+.info-box h3{font-size:20px;font-weight:400}
+.info-box.purple{background:var(--purple);color:#fff;border:0;justify-content:flex-end}
+.info-box.purple p{font-size:16px}
+.safe{padding:40px 56px;text-align:center}
+.safe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.safe-grid div{border-radius:8px;padding:50px 20px;color:#fff;font-weight:600;font-size:18px}
+
+/* ============ 7. FOOTER ============ */
+.footer{background:var(--dark);color:#fff;padding:48px 140px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:32px}
+.footer h5{font-size:14px;font-weight:500;margin-bottom:10px}
+.footer li{list-style:none;font-size:13px;color:#9a9aa8;margin-bottom:6px}
+.footer-logo{font-size:24px;font-weight:500;line-height:1.2}
+.footer-bottom{grid-column:1/-1;border-top:1px solid #3a3a48;padding-top:20px;display:flex;justify-content:space-between;font-size:12px;color:#9a9aa8}
+
+@media (max-width:800px){
+  .hero{grid-template-columns:1fr}
+  .header,.topbar{padding-left:16px;padding-right:16px}
+  .products,.tools,.info,.safe{padding-left:16px;padding-right:16px}
+  .footer{padding:32px 24px}
+}
+
+@media (max-width:640px){
+  body,.page{background:#050505;color:#f3f3f3}
+  .topbar{display:none}
+  .header{position:relative;z-index:10;min-height:76px;flex-wrap:nowrap;justify-content:space-between;gap:6px;padding:10px 12px;background:#111;color:#fff}
+  .logo{width:90px;height:48px;flex:none;border-radius:0;background:#7d3082;font-size:22px}
+  .mainnav{display:none;position:absolute;top:100%;right:0;left:0;z-index:20;flex-direction:column;align-items:flex-start;gap:0;padding:8px 18px;background:#171717}
+  .header.menu-open .mainnav{display:flex}
+  .mainnav a{width:100%;padding:12px 0;color:#fff;border-bottom:1px solid #333}
+  .search-form{width:36px;min-width:36px;height:40px;padding:0;justify-content:center;border-radius:50%;background:transparent;border:0}
+  .search-form:focus-within{background:#242424}
+  .search-input{display:none}
+  .search-submit{width:34px;height:34px;color:#f07a3e}
+  .search-submit svg{width:24px;height:24px}
+  .mobile-call,.mobile-menu-toggle{display:grid;width:32px;height:40px;flex:none;place-items:center;border:0;background:transparent;color:#f07a3e}
+  .mobile-call svg,.mobile-menu-toggle svg{width:24px;height:24px}
+  .login{flex:none;padding:10px 14px;border-radius:999px;background:#a80f0f;color:#fff}
+  .hero{position:relative;display:block;height:115vw;min-height:420px;max-height:620px;margin:0;border-radius:0;background:#171717}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .hero::after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,rgba(0,0,0,.08) 25%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.62) 100%)}
+  .hero-text{position:absolute;right:16px;bottom:20px;left:16px;z-index:1;align-items:flex-start;gap:10px;padding:20px;border-radius:14px;background:rgba(17,17,17,.96);color:#fff;text-align:left}
+  .hero-text h2{font-size:23px;line-height:1.25}
+  .hero-badge{padding:0;background:transparent;color:#f07a3e;font-size:11px}
+  .hero-text p{font-size:14px;line-height:1.4}
+  .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:26px 12px 18px;background:#050505;color:#eee;font-size:12px}
+  .quick>div{min-width:0}
+  .quick i{display:grid;width:56px;height:56px;place-items:center;margin:0 auto 8px;border-radius:50%;background:#a80f0f}
+  .quick i svg{width:29px;height:29px;stroke:#fff}
+  .products,.tools,.info,.safe,.footer{background:#050505;color:#f3f3f3}
+  .products{padding:24px 16px 8px}
+  .section-title{color:#f3f3f3}
+  .tabs{justify-content:flex-start;flex-wrap:nowrap;gap:22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .product-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .card{background:#1b1b1b;color:#f3f3f3}
+  .card img{height:220px}
+  .card-body{padding:18px 14px 20px}
+  .features{justify-content:center;gap:14px}
+  .tools,.info{padding:32px 16px 8px}
+  .calc{grid-template-columns:1fr;background:#111;border-color:#333}
+  .calc-left,.calc-right{color:#ccc}
+  .calc-right{border-top:1px solid #333;border-left:0}
+  .calc-value{color:#fff;border-color:#555}
+  .result.other,.help,.support{background:#1b1b1b;color:#eee}
+  .info-box{border-color:#333;background:#111}
+  .safe{padding:32px 16px}
+  .safe-grid{grid-template-columns:1fr}
+  .footer{padding:32px 20px}
+  .footer-bottom{gap:12px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <nav><span class="on">Personal</span><span>Business</span><span>NRI</span><span>Premium</span></nav>
+  <nav><span>Research</span><span>Investor</span><span>About us</span><span>1800 1200 1200</span><span>EN</span></nav>
+</div>
+
+<!-- ============ HEADER (Standard AU Bank Search Bar) ============ -->
+<header class="header">
+  <div class="logo">AU</div>
+  <nav class="mainnav">
+    <a href="#">Accounts</a>
+    <a href="#">AU 0101</a>
+    <a href="#">Cards</a>
+    <a href="#">Loans</a>
+    <a href="#">Investments</a>
+    <a href="#">Insurance</a>
+    <a href="#">Payments</a>
+    <a href="#">Offers</a>
+    <a href="#">Support</a>
+  </nav>
+
+  <form class="search-form" id="siteSearchForm" role="search" action="#" method="get">
+    <input
+      class="search-input"
+      id="siteSearchInput"
+      name="q"
+      type="search"
+      placeholder="Search products, services..."
+      aria-label="Search AU Small Finance Bank"
+      autocomplete="off"
+    >
+    <button class="search-submit" id="siteSearchBtn" type="submit" aria-label="Search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+        <path d="m16 16 5 5"></path>
+      </svg>
+    </button>
+  </form>
+
+  <a class="mobile-call" href="tel:180012001200" aria-label="Call AU Small Finance Bank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1z"></path>
+    </svg>
+  </a>
+  <a class="login" href="#">Login</a>
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 6h18M3 12h18M3 18h18"></path>
+    </svg>
+  </button>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <img src="images/hero.jpg" alt="Smiling host in a yellow jacket">
+  <div class="hero-text">
+    <h2>Every Big Opportunity<br>Begins with a Great Question</h2>
+    <div class="hero-badge">AU SMALL FINANCE BANK</div>
+    <p>Proud Banking Partner of<br><b>Kaun Banega Crorepati</b></p>
+  </div>
+</section>
+
+<section class="quick">
+  <div><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11H3zM9 21v-7h6v7"/></svg></i>Open Savings<br>Account</div>
+  <div><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 15h4M7 18h4"/></svg></i>Make EMI<br>Payments</div>
+  <div><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 10h18M6 15h5"/></svg></i>Get Credit<br>Card</div>
+  <div><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 14a3 3 0 1 1 5 2c-1 .7-2 1-2 2M12 21h.01"/></svg></i>Raise a<br>Complaint</div>
+</section>
+
+<!-- ============ PRODUCT CARDS ============ -->
+<section class="products">
+  <h2 class="section-title">Explore all products</h2>
+  <div class="tabs"><b class="active">Popular</b><span>Accounts</span><span>Cards</span><span>Loans</span><span>Investments</span><span>Insurance</span><span>Digital</span></div>
+  <div class="product-grid">
+    <article class="card"><img src="images/ivy.jpg" alt="Professional in an armchair"><div class="card-body"><h3>AU ivy Savings Account</h3><div class="features"><span>0 Cross<br>Currency Mark-up</span><span>Airport Lounge<br>Access</span><span>Premium<br>Credit Card</span></div><div><a class="btn" href="#">Express Interest</a> <a class="link" href="#">Learn More ›</a></div></div></article>
+    <article class="card"><img src="images/eternity.jpg" alt="Business owner with arms crossed"><div class="card-body"><h3>AU Eternity Business</h3><div class="features"><span>Nil Charges on Banking<br>and Trade Services</span><span>Marriott Experience<br>Certificate</span><span>Group your Business and<br>Family Accounts</span></div><div><a class="btn" href="#">Express Interest</a> <a class="link" href="#">Learn More ›</a></div></div></article>
+    <article class="card dark"><img src="images/zenith.jpg" alt="Hand holding a Zenith credit card"><div class="card-body"><h3>Zenith⁺ Credit Card</h3><div class="features"><span>Metal Credit<br>Card</span><span>Grand<br>Welcome</span><span>Taj Epicure<br>Membership</span></div><div><a class="btn" href="#">Apply Now</a> <a class="link" href="#">Learn More ›</a></div></div></article>
+    <article class="card"><img src="images/car.jpg" alt="Woman holding a car key"><div class="card-body"><h3>Car loan</h3><div class="features"><span>Minimal<br>Documentation</span><span>Attractive<br>Interest Rates</span><span>Quick<br>Disbursal</span></div><div><a class="btn" href="#">Apply Now</a> <a class="link" href="#">Learn More ›</a></div></div></article>
+  </div>
+</section>
+
+<!-- ============ CALCULATOR ============ -->
+<section class="tools">
+  <h2 class="section-title">Financial Tools & Calculators</h2>
+  <div class="tabs"><b class="active">Savings Account</b><span>Home Loan</span><span>Car Loan</span><span>Two Wheeler Loan</span><span>Personal Loan</span></div>
+  <div class="calc">
+    <div class="calc-left">Account balance
+      <div class="calc-value" id="balanceLabel">₹2,50,000</div>
+      <input type="range" id="balance" min="10000" max="10000000" step="10000" value="250000">
+      <div class="calc-range"><span>₹10,000</span><span>₹1Cr</span></div>
+    </div>
+    <div class="calc-right">
+      <div class="result au">Annual Interest with AU Small Finance Bank<b id="auInterest">₹6,322</b></div>
+      <div class="result other">Annual interest with other banks<b id="otherInterest">₹6,322</b></div>
+      <span style="color:var(--muted)">Assuming industry average interest rate of 2.5%</span>
+      <a class="link" href="#">Check interest rates</a>
+    </div>
+  </div>
+  <div class="help">
+    <h4>Not sure which product is right<br>for you?<small>✓ Personal assistance &nbsp; ✓ No spam</small></h4>
+    <div class="support"><b style="font-weight:500">Customer support</b><br><small style="color:var(--muted)">24x7 help</small><br><a class="link" href="#">Get support ›</a></div>
+  </div>
+</section>
+
+<!-- ============ BLOG / MEDIA ============ -->
+<section class="info">
+  <div class="info-box"><h3>Blog</h3><span>What is Re-KYC? Meaning, Rules and How to Update KYC for Your Bank Account</span><span>How to Get a Bank Statement Online: App, Net Banking and Email Methods</span><span>How to Link Aadhaar with PAN Card Online: Step-by-Step Guide</span><a class="link" href="#">See all blogs ›</a></div>
+  <div class="info-box purple"><small>Latest announcement</small><p>Send money globally at ZERO transfer charges.</p><a class="btn" href="#" style="align-self:flex-start">Know more</a></div>
+  <div class="info-box"><h3>Media centre</h3><span>AU Small Finance Bank partners with Ather Energy to expand EV financing</span><span>Thousands Take to Lucknow Streets as AU Small Finance Bank, Dainik Jagran Presented iNext Healthon Half Marathon Kicks Off</span><a class="link" href="#">Visit media centre ›</a></div>
+</section>
+
+<section class="safe">
+  <h2 class="section-title">Stay informed, stay safe</h2>
+  <div class="safe-grid"><div style="background:#4B2A63">Fake AU Pension Card APK Scam</div><div style="background:#5c8a3a">Updating your KYC is as easy as making noodles!</div><div style="background:#8a4fb0">Don't be a Money Mule!</div></div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-logo">AU Small<br>Finance<br>Bank</div>
+  <div><h5>Important Links</h5><ul><li>Media Centre</li><li>Notice Board</li><li>Service Fee</li><li>Branch Locator</li><li>Terms and Conditions</li></ul></div>
+  <div><h5>Explore More</h5><ul><li>Careers</li><li>Offers</li><li>Blogs</li><li>Contact Us</li><li>Lodge a Complaint</li></ul></div>
+  <div><h5>Popular Searches</h5><ul><li>High Interest Rate Savings Account</li><li>Apply Credit Card</li><li>Online FD</li></ul></div>
+  <div class="footer-bottom"><span>© Copyright AU Small Finance Bank Limited</span><span>Disclaimer &nbsp; Privacy Policy</span></div>
+</footer>
+</div>
+
+<script>
+/* Mobile Navigation Toggle */
+const header = document.querySelector(".header");
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+
+mobileMenuToggle.addEventListener("click", () => {
+  const isExpanded = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+  mobileMenuToggle.setAttribute("aria-expanded", String(!isExpanded));
+  mobileMenuToggle.setAttribute("aria-label", isExpanded ? "Open menu" : "Close menu");
+  header.classList.toggle("menu-open", !isExpanded);
+});
+
+document.querySelectorAll(".mainnav a").forEach((link) => {
+  link.addEventListener("click", () => {
+    header.classList.remove("menu-open");
+    mobileMenuToggle.setAttribute("aria-expanded", "false");
+    mobileMenuToggle.setAttribute("aria-label", "Open menu");
+  });
+});
+
+/* Savings Calculator */
+const balance = document.getElementById("balance");
+function updateCalc() {
+  const v = Number(balance.value);
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  document.getElementById("balanceLabel").textContent = inr(v);
+  const interest = v * 0.025;
+  document.getElementById("auInterest").textContent = inr(interest);
+  document.getElementById("otherInterest").textContent = inr(interest);
+}
+balance.addEventListener("input", updateCalc);
+updateCalc();
+</script>
+
+<!-- Paste your UDAAN embed snippet / script chunk below this line -->
+<script>
+  (function () {
+    // Change this to your hosted wrapper URL in production
+    const WRAPPER_URL = "wrapper/index.html";
+  
+    // 1. Inject the UDAAN wrapper iframe dynamically (nothing hardcoded in bank's HTML)
+    const frame = document.createElement("iframe");
+    frame.src = WRAPPER_URL;
+    frame.title = "UDAAN Conversational Assistant";
+    frame.allow = "microphone";
+    frame.style.cssText =
+      "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:99999;pointer-events:none;background:transparent;";
+    document.body.appendChild(frame);
+  
+    // 2. Open UDAAN immediately when user clicks/taps the search box or search icon
+    function openUdaan(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (document.activeElement) document.activeElement.blur(); // prevent mobile keyboard on bank's input
+      frame.style.pointerEvents = "auto";
+      document.body.style.overflow = "hidden";
+      frame.contentWindow?.postMessage({ type: "UDAAN_OPEN" }, "*");
+    }
+  
+    // Matches both PC search box (#siteSearchInput / .search-form) and mobile search icon (#siteSearchBtn)
+    const SEARCH_SELECTOR = "#siteSearchForm, #siteSearchInput, #siteSearchBtn, .search-form, .search-btn";
+  
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.target.closest(SEARCH_SELECTOR)) {
+          openUdaan(e);
+        }
+      },
+      true
+    );
+  
+    // Also catch focus/tap on the input before the mobile keyboard pops up
+    document.addEventListener(
+      "focusin",
+      (e) => {
+        if (e.target.matches("#siteSearchInput, .search-input")) {
+          openUdaan(e);
+        }
+      },
+      true
+    );
+  
+    // 3. Release screen lock when user clicks '✕' inside UDAAN
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "UDAAN_CLOSED") {
+        frame.style.pointerEvents = "none";
+        document.body.style.overflow = "";
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
