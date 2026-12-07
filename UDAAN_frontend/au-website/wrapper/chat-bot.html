@@ -96,6 +96,17 @@
       border-bottom-right-radius: 5px;
     }
 
+    .udaan-link {
+      color: #ffd166;
+      text-decoration: underline;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .udaan-link:hover {
+      color: #ffffff;
+    }
+
     .message.assistant.welcome-message {
       flex: 1;
       max-width: 75%;
@@ -441,6 +452,27 @@
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
+    function formatBotMessageWithLinks(rawText) {
+      const escaped = rawText
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const withMarkdownLinks = escaped.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$1</a>'
+      );
+
+      const withAllLinks = withMarkdownLinks.replace(
+        /(^|[^"'>])(https?:\/\/[^\s<)]+)/g,
+        '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$2</a>'
+      );
+
+      return withAllLinks.replace(/\n/g, "<br>");
+    }
+
     async function sendMessage(text) {
       const message = (text ?? messageInput.value).trim();
       if (!message || isSending) {
@@ -507,6 +539,9 @@
         const remainingText = decoder.decode();
         if (remainingText && assistantBubble) {
           assistantBubble.textContent += remainingText;
+        }
+        if (assistantBubble) {
+          assistantBubble.innerHTML = formatBotMessageWithLinks(assistantBubble.textContent);
         }
       } catch (error) {
         hideTyping();

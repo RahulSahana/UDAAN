@@ -215,7 +215,7 @@
       min-height: 0;
       padding: 14px;
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
       gap: 12px;
       background: var(--bg-soft);
     }
@@ -227,6 +227,47 @@
       overflow: hidden;
       border-radius: 14px;
       background: #F3E5F5;
+    }
+
+    .banner-search {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(75, 42, 99, 0.08);
+    }
+
+    .banner-search input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 0 8px 0 12px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .banner-search input::placeholder {
+      color: var(--muted);
+    }
+
+    .banner-search button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--orange);
+      color: #fff;
+      flex: none;
     }
 
     .promo-image {
@@ -418,6 +459,22 @@
 
       <div class="popup-body">
         <div class="left-pane">
+          <form class="banner-search" id="bannerSearchForm" role="search" action="#">
+            <input
+              id="bannerSearchInput"
+              type="search"
+              placeholder="Search AU website..."
+              aria-label="Search AU website"
+              autocomplete="off"
+            />
+            <button type="submit" aria-label="Search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+              </svg>
+            </button>
+          </form>
+
           <div class="promo-slider" id="promoSlider" role="region" aria-roledescription="carousel" aria-label="Promotional banners" data-message="Loading banners...">
             <img class="promo-image" id="promoImage" alt="" />
             <div class="promo-dots" id="promoDots"></div>
@@ -524,6 +581,9 @@
 
     closeBtn.addEventListener("click", closeUdaan);
     standaloneOpenBtn.addEventListener("click", () => openUdaan());
+    document.getElementById("bannerSearchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+    });
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) closeUdaan();
     });
