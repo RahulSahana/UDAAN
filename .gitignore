@@ -6,7 +6,6 @@ UDAAN_backend/.idea/
 **/application-local.properties
 .env
 
-**/application.properties
 
 UDAAN_backend/data/
 *.mv.db
