@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -91,7 +92,7 @@ public class BankKnowledgeTool {
             return "NO_MATCHING_CONTEXT";
         }
 
-        List<Snippet> selected = selectSnippets(query.trim(), mapped);
+        List<Snippet> selected = uniqueBySource(selectSnippets(query.trim(), mapped));
         if (selected.isEmpty()) {
             return "NO_MATCHING_CONTEXT";
         }
@@ -105,6 +106,23 @@ public class BankKnowledgeTool {
                     .append("Content:\n").append(s.text()).append("\n\n---\n\n");
         }
         return out.toString().trim();
+    }
+
+    private List<Snippet> uniqueBySource(List<Snippet> snippets) {
+        if (snippets == null || snippets.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, Snippet> unique = new LinkedHashMap<>();
+        for (Snippet snippet : snippets) {
+            String sourceUrl = snippet.sourceUrl() == null ? "" : snippet.sourceUrl().trim();
+            String title = snippet.title() == null ? "" : snippet.title().trim();
+            String key = !sourceUrl.isBlank()
+                    ? sourceUrl
+                    : title.toLowerCase(java.util.Locale.ROOT);
+            unique.putIfAbsent(key, snippet);
+        }
+        return new ArrayList<>(unique.values());
     }
 
     private List<Snippet> selectSnippets(String query, List<Snippet> mapped) {

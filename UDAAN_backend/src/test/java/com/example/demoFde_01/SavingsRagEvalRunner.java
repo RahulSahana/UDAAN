@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -76,15 +77,18 @@ public class SavingsRagEvalRunner {
                 : envOrDefault("EVAL_RESULTS_CSV", "target/eval-results/results.csv");
 
         String baseUrl = envOrDefault("EVAL_API_BASE_URL", "http://localhost:8080");
-        String chatEndpoint = envOrDefault("EVAL_CHAT_ENDPOINT", "/api/chat");
+        String chatEndpoint = envOrDefault("EVAL_CHAT_ENDPOINT", "/api-chat/chat");
         double fixedTemperature = Double.parseDouble(envOrDefault("EVAL_JUDGE_TEMPERATURE", "0.0"));
 
         String judgeApiKey = System.getenv("EVAL_JUDGE_API_KEY");
         if (judgeApiKey == null || judgeApiKey.isBlank()) {
-            judgeApiKey = System.getenv("OPENAI_API_KEY");
+            judgeApiKey = System.getenv("GEMINI_API_KEY");
         }
-        String judgeBaseUrl = envOrDefault("EVAL_JUDGE_BASE_URL", "https://api.openai.com");
-        String judgeModel = envOrDefault("EVAL_JUDGE_MODEL", "gpt-4o-mini");
+        String judgeBaseUrl = envOrDefault(
+                "EVAL_JUDGE_BASE_URL",
+                "https://generativelanguage.googleapis.com/v1beta"
+        );
+        String judgeModel = envOrDefault("EVAL_JUDGE_MODEL", "gemini-3.5-flash-lite");
 
         JudgeConfig judgeConfig = new JudgeConfig(judgeApiKey, judgeBaseUrl, judgeModel, fixedTemperature);
 
@@ -291,20 +295,20 @@ public class SavingsRagEvalRunner {
 
         try {
             String normalizedBase = config.baseUrl().replaceAll("/+$", "");
-            String chatCompletionsUrl = normalizedBase.endsWith("/v1")
-                    ? normalizedBase + "/chat/completions"
-                    : normalizedBase + "/v1/chat/completions";
+            String generateContentUrl = normalizedBase + "/models/"
+                    + config.model() + ":generateContent?key="
+                    + URLEncoder.encode(config.apiKey(), StandardCharsets.UTF_8);
 
             Map<String, Object> requestBody = Map.of(
-                    "model", config.model(),
-                    "temperature", config.temperature(),
-                    "messages", List.of(Map.of("role", "user", "content", judgePrompt))
+                    "contents", List.of(Map.of(
+                            "parts", List.of(Map.of("text", judgePrompt))
+                    )),
+                    "generationConfig", Map.of("temperature", config.temperature())
             );
             String jsonPayload = mapper.writeValueAsString(requestBody);
 
-            HttpRequest request = HttpRequest.newBuilder(URI.create(chatCompletionsUrl))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(generateContentUrl))
                     .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + config.apiKey())
                     .timeout(Duration.ofSeconds(45))
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload, StandardCharsets.UTF_8))
                     .build();
@@ -315,7 +319,8 @@ public class SavingsRagEvalRunner {
             }
 
             JsonNode root = mapper.readTree(response.body());
-            String raw = root.path("choices").path(0).path("message").path("content").asText("");
+            String raw = root.path("candidates").path(0).path("content").path("parts")
+                    .path(0).path("text").asText("");
             String cleaned = raw.trim();
             if (cleaned.startsWith("```")) {
                 cleaned = cleaned.replaceFirst("^```[a-zA-Z]*\\s*", "").replaceFirst("\\s*```$", "").trim();

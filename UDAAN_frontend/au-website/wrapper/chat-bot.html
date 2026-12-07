@@ -62,15 +62,15 @@
     }
 
     .message-row.user {
-      justify-content: flex-start;
+      justify-content: flex-end;
     }
 
     .message-row.assistant {
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     .message-row.assistant.welcome-row {
-      justify-content: flex-end;
+      justify-content: flex-start;
       align-items: flex-start;
     }
 
@@ -87,13 +87,22 @@
     .message.user {
       background: var(--user-bubble);
       color: var(--text);
-      border-bottom-left-radius: 5px;
+      border-bottom-right-radius: 5px;
     }
 
     .message.assistant {
       background: var(--udaan-purple);
       color: white;
-      border-bottom-right-radius: 5px;
+      border-bottom-left-radius: 5px;
+    }
+
+    .message.assistant ul {
+      margin: 6px 0;
+      padding-left: 22px;
+    }
+
+    .message.assistant li + li {
+      margin-top: 3px;
     }
 
     .udaan-link {
@@ -111,12 +120,12 @@
       flex: 1;
       max-width: 75%;
       padding: 14px 16px;
-      border-bottom-right-radius: 5px;
+      border-bottom-left-radius: 5px;
       background: var(--udaan-purple);
       color: white;
       font-size: 13px;
       line-height: 1.45;
-      text-align: right;
+      text-align: left;
       white-space: normal;
     }
 
@@ -124,10 +133,20 @@
       margin-top: 8px;
     }
 
+    .development-notice {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 209, 102, 0.75);
+      border-radius: 10px;
+      background: rgba(255, 209, 102, 0.16);
+      color: #ffe6a6;
+      font-weight: 700;
+    }
+
     .quick-replies {
       display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: flex-start;
       gap: 6px;
       margin-top: 8px;
     }
@@ -181,22 +200,37 @@
       gap: 10px;
     }
 
-    .composer input {
+    .message-box {
       flex: 1;
       height: 46px;
       border: 1px solid #dddddf;
       border-radius: 13px;
-      padding: 0 15px;
-      font-size: 14px;
-      outline: none;
-      transition: 0.2s ease;
+      display: flex;
+      align-items: center;
       background: #fafafa;
+      transition: 0.2s ease;
     }
 
-    .composer input:focus {
+    .message-box:focus-within {
       background: white;
       border-color: var(--udaan-purple);
       box-shadow: 0 0 0 3px rgba(75, 42, 99, 0.12);
+    }
+
+    .message-box input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border: none;
+      border-radius: 13px;
+      padding: 0 8px 0 15px;
+      font-size: 14px;
+      outline: none;
+      background: #fafafa;
+    }
+
+    .message-box:focus-within input {
+      background: white;
     }
 
     .composer button {
@@ -223,15 +257,41 @@
       transform: none;
     }
 
+    .voice-wave-icon {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: block;
+      border-radius: 13px;
+      object-fit: cover;
+    }
+
     .composer .mic-button {
       display: grid;
-      width: 46px;
-      min-width: 46px;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--udaan-purple);
       place-items: center;
     }
 
     .composer .mic-button.is-listening {
       background: #b42318;
+      color: white;
+    }
+
+    .composer .mic-button:hover {
+      background: #eee7f3;
+      color: var(--udaan-purple-dark);
+      transform: none;
+    }
+
+    .composer .mic-button.is-listening:hover {
+      background: #b42318;
+      color: white;
     }
 
     .visually-hidden {
@@ -281,6 +341,7 @@
         <div class="message assistant welcome-message">
           Hi! I'm UDAAN 👋<br>
           How can I help you today?
+          <div class="welcome-prompt development-notice">It's in Development Phase. But you can freely ask anything about savings account.</div>
           <div class="welcome-prompt">You can ask me about:</div>
           <div class="quick-replies">
             <button class="quick-reply" type="button" data-q="Savings Account">Savings Account</button>
@@ -294,19 +355,21 @@
     </main>
 
     <footer class="composer">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Type your message..."
-        autocomplete="off"
-      />
-
-      <button class="mic-button" id="micButton" type="button" aria-label="Start voice input" aria-pressed="false" title="Start voice input">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"></path>
-        </svg>
-      </button>
+      <div class="message-box">
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Type your message..."
+          autocomplete="off"
+        />
+        <button class="mic-button" id="micButton" type="button" aria-label="Start voice input" aria-pressed="false" title="Start voice input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"></path>
+          </svg>
+        </button>
+      </div>
+      <img class="voice-wave-icon" src="images/voice-wave.png" alt="" aria-hidden="true" />
       <button id="sendButton" type="button">Send</button>
       <span class="visually-hidden" id="voiceStatus" aria-live="polite"></span>
     </footer>
@@ -460,17 +523,47 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-      const withMarkdownLinks = escaped.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-        '<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$1</a>'
-      );
+      function formatInline(text) {
+        return text
+          .replace(
+            /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+            '<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$1</a>'
+          )
+          .replace(
+            /(^|[^"'>])(https?:\/\/[^\s<)]+)/g,
+            '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$2</a>'
+          )
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      }
 
-      const withAllLinks = withMarkdownLinks.replace(
-        /(^|[^"'>])(https?:\/\/[^\s<)]+)/g,
-        '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="udaan-link">$2</a>'
-      );
+      const output = [];
+      const lines = escaped.split("\n");
+      let isInList = false;
+      for (const [index, line] of lines.entries()) {
+        const listItem = line.match(/^\s*\*\s+(.+)$/);
+        if (listItem) {
+          if (!isInList) {
+            output.push("<ul>");
+            isInList = true;
+          }
+          output.push(`<li>${formatInline(listItem[1])}</li>`);
+          continue;
+        }
 
-      return withAllLinks.replace(/\n/g, "<br>");
+        if (isInList) {
+          output.push("</ul>");
+          isInList = false;
+        }
+        output.push(formatInline(line));
+        if (index < lines.length - 1) {
+          output.push("<br>");
+        }
+      }
+
+      if (isInList) {
+        output.push("</ul>");
+      }
+      return output.join("");
     }
 
     async function sendMessage(text) {
